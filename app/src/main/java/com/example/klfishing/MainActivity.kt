@@ -51,33 +51,33 @@ class MainActivity : Activity() {
         scroll.addView(root)
         setContentView(scroll)
 
-        root.addView(label("KL Pesca AFK", 24f))
+        root.addView(label("KL Pesca AFK (킹레거시 자동 낚시)", 24f))
         tvState = label("", 14f)
         root.addView(tvState)
 
-        root.addView(button("1. Permitir sobreposição de tela") {
+        root.addView(button("1. 화면 위에 띄우기 권한 허용") {
             startActivity(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
             )
         })
-        root.addView(button("2. Ativar Acessibilidade (KL Pesca AFK)") {
+        root.addView(button("2. 접근성 켜기 (KL Pesca AFK)") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
-        root.addView(button("3. Iniciar painel flutuante") { start() })
+        root.addView(button("3. 플로팅 패널 시작") { start() })
 
-        root.addView(label("Intervalos e ajustes", 18f))
+        root.addView(label("시간 및 세부 설정", 18f))
         val defs = listOf(
-            Field("Segurar ao lançar (ms)", { cfg.castHoldMs }, { cfg.castHoldMs = it }),
-            Field("Espera após lançar (ms)", { cfg.afterCastMs }, { cfg.afterCastMs = it }),
-            Field("Intervalo de leitura da tela (ms)", { cfg.scanMs }, { cfg.scanMs = it }),
-            Field("Duração do pulso no minigame (ms)", { cfg.pulseMs }, { cfg.pulseMs = it }),
-            Field("Fim da pescaria: tempo sem minigame (ms)", { cfg.endGraceMs }, { cfg.endGraceMs = it }),
-            Field("Pausa entre pescarias (ms)", { cfg.betweenMs }, { cfg.betweenMs = it }),
-            Field("Variação aleatória dos tempos (%)", { cfg.jitterPct }, { cfg.jitterPct = it }),
-            Field("Máx. esperando mordida (s)", { cfg.biteTimeoutSec }, { cfg.biteTimeoutSec = it }),
-            Field("Máx. duração do minigame (s)", { cfg.miniTimeoutSec }, { cfg.miniTimeoutSec = it }),
-            Field("Tolerância de cor (0-255)", { cfg.colorTol }, { cfg.colorTol = it }),
-            Field("Mín. de pixels para detectar", { cfg.minPixels }, { cfg.minPixels = it })
+            Field("낚싯대 던질 때 누르는 시간 (ms)", { cfg.castHoldMs }, { cfg.castHoldMs = it }),
+            Field("던진 후 대기 시간 (ms)", { cfg.afterCastMs }, { cfg.afterCastMs = it }),
+            Field("화면 읽는 간격 (ms)", { cfg.scanMs }, { cfg.scanMs = it }),
+            Field("미니게임 톡 누르는 시간 (ms)", { cfg.pulseMs }, { cfg.pulseMs = it }),
+            Field("낚시 끝 판정: 미니게임 사라진 후 대기 (ms)", { cfg.endGraceMs }, { cfg.endGraceMs = it }),
+            Field("낚시 사이 대기 시간 (ms)", { cfg.betweenMs }, { cfg.betweenMs = it }),
+            Field("시간 랜덤 흔들기 비율 (%)", { cfg.jitterPct }, { cfg.jitterPct = it }),
+            Field("입질 최대 대기 (초)", { cfg.biteTimeoutSec }, { cfg.biteTimeoutSec = it }),
+            Field("미니게임 최대 시간 (초)", { cfg.miniTimeoutSec }, { cfg.miniTimeoutSec = it }),
+            Field("색상 인식 허용 오차 (0-255)", { cfg.colorTol }, { cfg.colorTol = it }),
+            Field("감지 최소 픽셀 수", { cfg.minPixels }, { cfg.minPixels = it })
         )
         for (f in defs) {
             root.addView(label(f.label, 13f))
@@ -89,23 +89,23 @@ class MainActivity : Activity() {
         }
 
         cbVertical = CheckBox(this)
-        cbVertical.text = "Barra do minigame é VERTICAL (desmarque se for horizontal)"
+        cbVertical.text = "미니게임 막대가 세로임 (가로면 체크 해제)"
         cbVertical.isChecked = cfg.vertical == 1
         root.addView(cbVertical)
 
         cbToLow = CheckBox(this)
-        cbToLow.text = "Segurar move o objeto para CIMA/ESQUERDA (desmarque se for baixo/direita)"
+        cbToLow.text = "누르면 막대가 위/왼쪽으로 감 (아래/오른쪽이면 체크 해제)"
         cbToLow.isChecked = cfg.holdTowardLow == 1
         root.addView(cbToLow)
 
         cbSwap = CheckBox(this)
-        cbSwap.text = "Inverter papéis das cores (objeto controlado x alvo)"
+        cbSwap.text = "색상 역할 반전 (조작할 막대 ↔ 목표 영역)"
         cbSwap.isChecked = cfg.swapRoles == 1
         root.addView(cbSwap)
 
-        root.addView(button("Salvar ajustes") {
+        root.addView(button("설정 저장") {
             saveAll()
-            toast("Ajustes salvos")
+            toast("설정이 저장됐어")
         })
     }
 
@@ -113,9 +113,9 @@ class MainActivity : Activity() {
         super.onResume()
         val overlay = Settings.canDrawOverlays(this)
         val a11y = AutoFishService.instance != null
-        tvState.text = "Sobreposição: " + (if (overlay) "OK" else "FALTA") +
-            "\nAcessibilidade: " + (if (a11y) "OK" else "FALTA") +
-            "\nCalibração: " + (if (cfg.calibrated()) "OK" else "faça pelo painel (botão Calibrar)")
+        tvState.text = "화면 위에 띄우기: " + (if (overlay) "OK" else "필요") +
+            "\n접근성: " + (if (a11y) "OK" else "필요") +
+            "\n위치 보정: " + (if (cfg.calibrated()) "OK" else "패널에서 Calibrar 누르기")
     }
 
     override fun onPause() {
@@ -138,11 +138,11 @@ class MainActivity : Activity() {
     private fun start() {
         saveAll()
         if (!Settings.canDrawOverlays(this)) {
-            toast("Falta a permissão de sobreposição de tela (passo 1)")
+            toast("화면 위에 띄우기 권한이 없어 (1번)")
             return
         }
         if (AutoFishService.instance == null) {
-            toast("Ative o serviço de Acessibilidade (passo 2)")
+            toast("접근성 서비스를 켜줘 (2번)")
             return
         }
         val mpm = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -160,7 +160,7 @@ class MainActivity : Activity() {
             startForegroundService(i)
             moveTaskToBack(true)
         } else if (requestCode == 100) {
-            toast("A captura de tela é necessária para reconhecer a pescaria")
+            toast("낚시를 인식하려면 화면 캡처가 꼭 필요해")
         }
     }
 }
