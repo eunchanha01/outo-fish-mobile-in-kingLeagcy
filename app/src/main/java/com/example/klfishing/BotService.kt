@@ -51,10 +51,6 @@ private class Analysis(
 
 private enum class Phase { CAST, WAIT, MINI }
 
-/**
- * Serviço em primeiro plano: captura a tela (MediaProjection), mostra o painel flutuante
- * e roda o ciclo de pesca (lançar -> esperar -> minigame -> concluir -> repetir).
- */
 class BotService : Service() {
 
     private lateinit var cfg: Config
@@ -110,11 +106,11 @@ class BotService : Service() {
     private fun startFg() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel("bot", "KL Pesca AFK", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel("bot", "KL 낚시 AFK", NotificationManager.IMPORTANCE_LOW)
         )
         val n = Notification.Builder(this, "bot")
-            .setContentTitle("KL Pesca AFK")
-            .setContentText("Painel flutuante ativo")
+            .setContentTitle("KL 낚시 AFK")
+            .setContentText("플로팅 패널 실행 중")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .build()
         if (Build.VERSION.SDK_INT >= 29) {
@@ -135,7 +131,6 @@ class BotService : Service() {
 
         val m = DisplayMetrics()
         wm.defaultDisplay.getRealMetrics(m)
-        // O Roblox roda em paisagem: a captura é sempre em paisagem, em meia resolução.
         val longSide = maxOf(m.widthPixels, m.heightPixels)
         val shortSide = minOf(m.widthPixels, m.heightPixels)
         capW = longSide / 2
@@ -150,22 +145,22 @@ class BotService : Service() {
         )
     }
 
-    // ---------------------------------------------------------------- Painel flutuante
+    // ---------------------------------------------------------------- 플로팅 패널
 
     private fun buildPanel() {
         val p = LinearLayout(this)
         p.orientation = LinearLayout.VERTICAL
-        p.setBackgroundColor(0xCC101820.toInt())
-        p.setPadding(dp(8), dp(6), dp(8), dp(6))
+        p.setBackgroundColor(0xDD15211C.toInt())
+        p.setPadding(dp(10), dp(8), dp(10), dp(8))
 
         val c = TextView(this)
         c.setTextColor(Color.WHITE)
-        c.textSize = 15f
-        c.text = "Pescarias: 0  (arraste aqui)"
+        c.textSize = 14f
+        c.text = "🐟 0마리  (여기 잡고 이동)"
         val s = TextView(this)
-        s.setTextColor(0xFFB0BEC5.toInt())
+        s.setTextColor(0xFF9BC4AE.toInt())
         s.textSize = 11f
-        s.text = "Pausado"
+        s.text = "일시정지됨"
         tvCount = c
         tvStatus = s
 
@@ -174,18 +169,18 @@ class BotService : Service() {
         fun btn(label: String, f: () -> Unit) {
             val b = Button(this)
             b.text = label
-            b.textSize = 12f
+            b.textSize = 11f
             b.isAllCaps = false
             b.minWidth = 0
             b.minimumWidth = 0
-            b.setPadding(dp(8), 0, dp(8), 0)
+            b.setPadding(dp(6), 0, dp(6), 0)
             b.setOnClickListener { f() }
-            row.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)))
+            row.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36)))
         }
-        btn("Iniciar") { startBot() }
-        btn("Pausar") { pauseBot() }
-        btn("Parar") { stopSelf() }
-        btn("Calibrar") { calibrate() }
+        btn("시작") { startBot() }
+        btn("일시정지") { pauseBot() }
+        btn("중지") { stopSelf() }
+        btn("보정") { calibrate() }
 
         p.addView(c)
         p.addView(s)
@@ -223,11 +218,11 @@ class BotService : Service() {
 
     private fun startBot() {
         if (!cfg.calibrated()) {
-            toast("Calibre primeiro (botão Calibrar)")
+            toast("먼저 '보정'을 눌러 위치를 맞춰줘")
             return
         }
         if (AutoFishService.instance == null) {
-            toast("Acessibilidade desativada")
+            toast("접근성이 꺼져 있어")
             return
         }
         paused = false
@@ -235,20 +230,20 @@ class BotService : Service() {
 
     private fun pauseBot() {
         paused = true
-        setStatus("Pausado")
+        setStatus("일시정지됨")
     }
 
-    // ---------------------------------------------------------------- Calibração
+    // ---------------------------------------------------------------- 보정 5단계
 
     private fun calibrate() {
         pauseBot()
         if (calLayer != null) return
         val steps = listOf(
-            "1/5: toque no ponto de PESCAR (onde lança e segura)",
-            "2/5: toque no canto SUPERIOR ESQUERDO da área do minigame",
-            "3/5: toque no canto INFERIOR DIREITO da área do minigame",
-            "4/5: com o minigame na tela, toque no objeto CONTROLADO",
-            "5/5: com o minigame na tela, toque no ALVO"
+            "1/5: 낚싯대 던지는 버튼(누르고 있는 곳)을 톡 누르세요",
+            "2/5: 미니게임 영역의 왼쪽 위 모서리를 톡 누르세요",
+            "3/5: 미니게임 영역의 오른쪽 아래 모서리를 톡 누르세요",
+            "4/5: 미니게임 뜬 상태에서 '움직이는 막대'를 톡 누르세요",
+            "5/5: 미니게임 뜬 상태에서 '목표(초록 영역)'를 톡 누르세요"
         )
         var step = 0
         var cornerX = 0
@@ -258,11 +253,11 @@ class BotService : Service() {
         layer.setBackgroundColor(0x01000000)
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
-        bar.setBackgroundColor(0xEE000000.toInt())
-        bar.setPadding(dp(8), dp(4), dp(8), dp(4))
+        bar.setBackgroundColor(0xEE111A16.toInt())
+        bar.setPadding(dp(10), dp(8), dp(10), dp(8))
         val tv = TextView(this)
-        tv.setTextColor(Color.YELLOW)
-        tv.textSize = 13f
+        tv.setTextColor(0xFFFFE082.toInt())
+        tv.textSize = 14f
         tv.text = steps[0]
         bar.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
@@ -273,17 +268,17 @@ class BotService : Service() {
         }
         fun next() {
             step++
-            if (step >= steps.size) finish("Calibração concluída") else tv.text = steps[step]
+            if (step >= steps.size) finish("보정 완료! 이제 '시작'을 누르면 돼") else tv.text = steps[step]
         }
 
         val skip = Button(this)
-        skip.text = "Pular"
+        skip.text = "건너뛰기"
         skip.isAllCaps = false
         skip.setOnClickListener { next() }
         val cancel = Button(this)
-        cancel.text = "Sair"
+        cancel.text = "취소"
         cancel.isAllCaps = false
-        cancel.setOnClickListener { finish("Calibração encerrada") }
+        cancel.setOnClickListener { finish("보정 취소됨") }
         bar.addView(skip)
         bar.addView(cancel)
         layer.addView(
@@ -317,7 +312,7 @@ class BotService : Service() {
                             }
                             ui {
                                 if (col == null) {
-                                    toast("Não consegui ler a cor. Tente de novo.")
+                                    toast("색을 읽지 못했어. 다시 톡 눌러줘")
                                 } else {
                                     if (isController) cfg.controlledColor = col else cfg.targetColor = col
                                     next()
@@ -344,7 +339,7 @@ class BotService : Service() {
         wm.addView(layer, lp)
     }
 
-    // ---------------------------------------------------------------- Visão
+    // ---------------------------------------------------------------- 화면 인식
 
     private fun sampleColor(sx: Int, sy: Int): Int? {
         val img = try { reader?.acquireLatestImage() } catch (e: Exception) { null } ?: return null
@@ -363,7 +358,6 @@ class BotService : Service() {
         }
     }
 
-    /** Procura as duas cores dentro da área calibrada e calcula a posição média de cada uma. */
     private fun analyze(): Analysis {
         val img = try { reader?.acquireLatestImage() } catch (e: Exception) { null } ?: return last
         try {
@@ -420,7 +414,7 @@ class BotService : Service() {
         }
     }
 
-    // ---------------------------------------------------------------- Ciclo de pesca
+    // ---------------------------------------------------------------- 낚시 루프
 
     private fun jitter(v: Int): Long {
         val j = v * cfg.jitterPct / 100
@@ -441,13 +435,13 @@ class BotService : Service() {
             }
             val svc = AutoFishService.instance
             if (svc == null) {
-                setStatus("Acessibilidade desativada")
+                setStatus("접근성이 꺼져 있음")
                 delay(500)
                 continue
             }
             when (phase) {
                 Phase.CAST -> {
-                    setStatus("Lançando a linha")
+                    setStatus("낚싯대 던지는 중...")
                     svc.press(cfg.actionX, cfg.actionY, jitter(cfg.castHoldMs))
                     delay(jitter(cfg.afterCastMs))
                     hits = 0
@@ -456,14 +450,14 @@ class BotService : Service() {
                 }
                 Phase.WAIT -> {
                     val a = analyze()
-                    setStatus("Esperando mordida (M=${a.mCount} A=${a.tCount})")
+                    setStatus("입질 기다리는 중 (막대=${a.mCount} 목표=${a.tCount})")
                     if (a.active) hits++ else hits = 0
                     if (hits >= 2) {
                         phase = Phase.MINI
                         phaseStart = System.currentTimeMillis()
                         lastSeen = phaseStart
                     } else if (System.currentTimeMillis() - phaseStart > cfg.biteTimeoutSec * 1000L) {
-                        setStatus("Sem mordida, lançando de novo")
+                        setStatus("입질 없음, 다시 던짐")
                         phase = Phase.CAST
                     }
                     delay(cfg.scanMs.toLong())
@@ -475,12 +469,12 @@ class BotService : Service() {
                         lastSeen = now
                         control(svc, a)
                     } else {
-                        setStatus("Minigame sumiu... confirmando fim")
+                        setStatus("미니게임 끝나는 중...")
                         if (now - lastSeen > cfg.endGraceMs) {
                             count++
                             val c = count
-                            ui { tvCount?.text = "Pescarias: $c" }
-                            setStatus("Pescaria concluída")
+                            ui { tvCount?.text = "🐟 $c마리  (여기 잡고 이동)" }
+                            setStatus("낚시 성공!")
                             delay(jitter(cfg.betweenMs))
                             phase = Phase.CAST
                             continue
@@ -488,7 +482,7 @@ class BotService : Service() {
                         delay(cfg.scanMs.toLong())
                     }
                     if (now - phaseStart > cfg.miniTimeoutSec * 1000L) {
-                        setStatus("Minigame demorou demais, reiniciando")
+                        setStatus("미니게임 너무 김, 다시 시작")
                         phase = Phase.CAST
                     }
                 }
@@ -496,7 +490,6 @@ class BotService : Service() {
         }
     }
 
-    /** Liga/desliga o toque (em pulsos) para aproximar o objeto controlado do alvo. */
     private suspend fun control(svc: AutoFishService, a: Analysis) {
         val err = a.tPos - a.mPos
         val press = when {
@@ -505,7 +498,7 @@ class BotService : Service() {
             else -> err > 0
         }
         lastPress = press
-        setStatus("Minigame: obj=${a.mPos.toInt()} alvo=${a.tPos.toInt()} " + if (press) "SEGURA" else "solta")
+        setStatus("미니게임: 막대=${a.mPos.toInt()} 목표=${a.tPos.toInt()} " + if (press) "누름" else "뗌")
         if (press) {
             svc.press(cfg.actionX, cfg.actionY, cfg.pulseMs.toLong())
         } else {
