@@ -149,6 +149,20 @@ class BotService : Service() {
         capH = shortSide / 2
         scale = longSide.toFloat() / capW
 
+        // 보정 없이 화면 비율로 기본 좌표 자동 세팅
+        if (cfg.actionX < 0 || cfg.actionY < 0) {
+            val w = longSide
+            val h = shortSide
+            cfg.actionX = w / 2
+            cfg.actionY = h / 2
+            // 미니게임 가로 막대 영역 (화면 가운데 아래쪽 띠)
+            cfg.regionL = w / 6
+            cfg.regionR = w - w / 6
+            cfg.regionT = h / 2 - h / 8
+            cfg.regionB = h / 2 + h / 8
+            cfg.vertical = 0
+        }
+
         val r = ImageReader.newInstance(capW, capH, PixelFormat.RGBA_8888, 2)
         reader = r
         vdisplay = mp.createVirtualDisplay(
@@ -233,10 +247,6 @@ class BotService : Service() {
     }
 
     private fun startBot() {
-        if (!cfg.calibrated()) {
-            toast("먼저 '보정'을 눌러 위치를 맞춰줘")
-            return
-        }
         if (AutoFishService.instance == null) {
             toast("접근성이 꺼져 있어")
             return
@@ -257,7 +267,7 @@ class BotService : Service() {
             "2/5: 미니게임 영역의 왼쪽 위 모서리를 톡 누르세요",
             "3/5: 미니게임 영역의 오른쪽 아래 모서리를 톡 누르세요",
             "4/5: 미니게임 뜬 상태에서 '움직이는 막대'를 톡 누르세요",
-            "5/5: 미니게임 뜬 상태에서 '목표(초록 영역)'를 톡 누르세요"
+            "5/5: 미니게임 뜬 상태에서 '목표 영역'을 톡 누르세요"
         )
         var step = 0
         var cornerX = 0
