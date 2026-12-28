@@ -61,13 +61,13 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         lp.bottomMargin = dp(14)
-        v.layoutParams = lp
+        v.setLayoutParams(lp)
         return v
     }
 
     private fun makeSpace(h: Int): View {
         val v = View(this)
-        v.layoutParams = LinearLayout.LayoutParams(1, dp(h))
+        v.setLayoutParams(LinearLayout.LayoutParams(1, dp(h)))
         return v
     }
 
@@ -103,7 +103,7 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(50)
         )
         lp.bottomMargin = dp(8)
-        b.layoutParams = lp
+        b.setLayoutParams(lp)
         b.setOnClickListener { f() }
         return b
     }
