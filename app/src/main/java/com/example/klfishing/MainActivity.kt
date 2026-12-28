@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
-import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
@@ -44,7 +43,7 @@ class MainActivity : Activity() {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(radiusDp).toFloat()
             setColor(color)
-            if (strokeColor != null) setStroke(dp(1.5f.toInt()), strokeColor)
+            if (strokeColor != null) setStroke(dp(1), strokeColor)
         }
     }
 
@@ -53,13 +52,6 @@ class MainActivity : Activity() {
         background = roundBg(cardColor, 22)
         setPadding(dp(16), dp(14), dp(16), dp(14))
         elevation = dp(2).toFloat()
-    }
-
-    private fun title(s: String) = TextView(this).apply {
-        text = s
-        textSize = 22f
-        setTypeface(null, Typeface.BOLD)
-        setTextColor(textMain)
     }
 
     private fun section(s: String) = TextView(this).apply {
@@ -101,8 +93,8 @@ class MainActivity : Activity() {
         setContentView(scroll)
 
         root.addView(TextView(this).apply {
-            text = "🐟 KL 낚시 AFK"
-            textSize = 26f
+            text = "🥜 땅콩총 낚시 오토"
+            textSize = 22f
             setTypeface(null, Typeface.BOLD)
             setTextColor(textMain)
         })
@@ -114,7 +106,6 @@ class MainActivity : Activity() {
         }
         root.addView(tvState)
 
-        // 권한 카드
         root.addView(section("권한 설정"))
         val card1 = card()
         card1.addView(pillButton("1. 화면 위에 띄우기 권한", true) {
@@ -128,7 +119,6 @@ class MainActivity : Activity() {
         card1.addView(pillButton("3. 플로팅 패널 시작 🚀", true) { start() })
         root.addView(card1)
 
-        // 타이밍 카드
         root.addView(section("타이밍 설정"))
         val card2 = card()
         val timeDefs = listOf(
@@ -145,7 +135,6 @@ class MainActivity : Activity() {
         addFields(card2, timeDefs)
         root.addView(card2)
 
-        // 감지 카드
         root.addView(section("감지 설정"))
         val card3 = card()
         val detectDefs = listOf(
@@ -210,7 +199,7 @@ class MainActivity : Activity() {
             append("\n접근성: ")
             append(if (a11y) "✅ OK" else "❌ 필요")
             append("\n위치 보정: ")
-            append(if (cal) "✅ OK" else "❌ 패널에서 Calibrar")
+            append(if (cal) "✅ OK" else "❌ 패널에서 보정")
         }
     }
 
