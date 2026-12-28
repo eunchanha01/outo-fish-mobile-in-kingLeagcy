@@ -42,16 +42,15 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun roundBg(color: Int, radiusDp: Int, strokeColor: Int? = null): GradientDrawable {
-        return GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(radiusDp).toFloat()
-            setColor(color)
-            if (strokeColor != null) setStroke(dp(1), strokeColor)
-        }
+    private fun roundBg(color: Int, radiusDp: Int): GradientDrawable {
+        val g = GradientDrawable()
+        g.shape = GradientDrawable.RECTANGLE
+        g.cornerRadius = dp(radiusDp).toFloat()
+        g.setColor(color)
+        return g
     }
 
-    private fun card(): LinearLayout {
+    private fun makeCard(): LinearLayout {
         val v = LinearLayout(this)
         v.orientation = LinearLayout.VERTICAL
         v.background = roundBg(cardColor, 28)
@@ -66,22 +65,32 @@ class MainActivity : Activity() {
         return v
     }
 
-    private fun sectionTitle(s: String) = TextView(this).apply {
-        text = s
-        textSize = 15f
-        setTypeface(null, Typeface.BOLD)
-        setTextColor(textMain)
-        setPadding(dp(4), dp(10), 0, dp(8))
+    private fun makeSpace(h: Int): View {
+        val v = View(this)
+        v.layoutParams = LinearLayout.LayoutParams(1, dp(h))
+        return v
     }
 
-    private fun label(s: String) = TextView(this).apply {
-        text = s
-        textSize = 13f
-        setTextColor(textSub)
-        setPadding(dp(4), dp(10), 0, dp(4))
+    private fun makeSection(s: String): TextView {
+        val t = TextView(this)
+        t.text = s
+        t.textSize = 15f
+        t.setTypeface(null, Typeface.BOLD)
+        t.setTextColor(textMain)
+        t.setPadding(dp(4), dp(10), 0, dp(8))
+        return t
     }
 
-    private fun pillButton(s: String, filled: Boolean, f: () -> Unit): Button {
+    private fun makeLabel(s: String): TextView {
+        val t = TextView(this)
+        t.text = s
+        t.textSize = 13f
+        t.setTextColor(textSub)
+        t.setPadding(dp(4), dp(10), 0, dp(4))
+        return t
+    }
+
+    private fun makePillButton(s: String, filled: Boolean, f: () -> Unit): Button {
         val b = Button(this)
         b.text = s
         b.isAllCaps = false
@@ -99,57 +108,66 @@ class MainActivity : Activity() {
         return b
     }
 
+    private fun makeCheck(s: String, checked: Boolean): CheckBox {
+        val c = CheckBox(this)
+        c.text = s
+        c.isChecked = checked
+        c.textSize = 13f
+        c.setTextColor(textMain)
+        c.buttonTintList = ColorStateList.valueOf(accent)
+        c.setPadding(dp(4), dp(6), 0, dp(6))
+        return c
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         cfg = Config(this)
 
-        val scroll = ScrollView(this).apply { setBackgroundColor(bgColor) }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(32), dp(18), dp(40))
-        }
+        val scroll = ScrollView(this)
+        scroll.setBackgroundColor(bgColor)
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.setPadding(dp(18), dp(32), dp(18), dp(40))
         scroll.addView(root)
         setContentView(scroll)
 
-        root.addView(TextView(this).apply {
-            text = "안녕하세요 👋"
-            textSize = 14f
-            setTextColor(textSub)
-            setPadding(dp(4), 0, 0, dp(2))
-        })
-        root.addView(TextView(this).apply {
-            text = "땅콩총 낚시 오토"
-            textSize = 28f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(accent)
-            setPadding(dp(4), 0, 0, dp(14))
-        })
+        val hello = TextView(this)
+        hello.text = "안녕하세요 👋"
+        hello.textSize = 14f
+        hello.setTextColor(textSub)
+        hello.setPadding(dp(4), 0, 0, dp(2))
+        root.addView(hello)
 
-        tvState = TextView(this).apply {
-            textSize = 13f
-            setTextColor(textMain)
-            background = roundBg(accentSoft, 22)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            lineSpacingExtra = dp(4).toFloat()
-        }
+        val title = TextView(this)
+        title.text = "땅콩총 낚시 오토"
+        title.textSize = 28f
+        title.setTypeface(null, Typeface.BOLD)
+        title.setTextColor(accent)
+        title.setPadding(dp(4), 0, 0, dp(14))
+        root.addView(title)
+
+        tvState = TextView(this)
+        tvState.textSize = 13f
+        tvState.setTextColor(textMain)
+        tvState.background = roundBg(accentSoft, 22)
+        tvState.setPadding(dp(16), dp(14), dp(16), dp(14))
+        tvState.lineSpacingExtra = dp(4).toFloat()
         root.addView(tvState)
-        root.addView(View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(1, dp(16))
-        })
+        root.addView(makeSpace(16))
 
-        root.addView(sectionTitle("권한 설정"))
-        val card1 = card()
-        card1.addView(pillButton("1. 화면 위에 띄우기 권한", true) {
+        root.addView(makeSection("권한 설정"))
+        val card1 = makeCard()
+        card1.addView(makePillButton("1. 화면 위에 띄우기 권한", true) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         })
-        card1.addView(pillButton("2. 접근성 켜기", false) {
+        card1.addView(makePillButton("2. 접근성 켜기", false) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
-        card1.addView(pillButton("3. 플로팅 패널 시작 🚀", true) { start() })
+        card1.addView(makePillButton("3. 플로팅 패널 시작 🚀", true) { start() })
         root.addView(card1)
 
-        root.addView(sectionTitle("타이밍 설정"))
-        val card2 = card()
+        root.addView(makeSection("타이밍 설정"))
+        val card2 = makeCard()
         val timeDefs = listOf(
             Field("낚싯대 던질 때 누르는 시간", "ms", { cfg.castHoldMs }, { cfg.castHoldMs = it }),
             Field("던진 후 대기 시간", "ms", { cfg.afterCastMs }, { cfg.afterCastMs = it }),
@@ -164,29 +182,25 @@ class MainActivity : Activity() {
         addFields(card2, timeDefs)
         root.addView(card2)
 
-        root.addView(sectionTitle("감지 설정"))
-        val card3 = card()
+        root.addView(makeSection("감지 설정"))
+        val card3 = makeCard()
         val detectDefs = listOf(
             Field("색상 인식 허용 오차", "0-255", { cfg.colorTol }, { cfg.colorTol = it }),
             Field("감지 최소 픽셀 수", "px", { cfg.minPixels }, { cfg.minPixels = it })
         )
         addFields(card3, detectDefs)
-        card3.addView(View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(1, dp(6))
-        })
+        card3.addView(makeSpace(6))
 
-        cbVertical = cuteCheck("미니게임 막대가 세로임 (가로면 해제)", cfg.vertical == 1)
+        cbVertical = makeCheck("미니게임 막대가 세로임 (가로면 해제)", cfg.vertical == 1)
         card3.addView(cbVertical)
-        cbToLow = cuteCheck("누르면 막대가 위/왼쪽으로 감", cfg.holdTowardLow == 1)
+        cbToLow = makeCheck("누르면 막대가 위/왼쪽으로 감", cfg.holdTowardLow == 1)
         card3.addView(cbToLow)
-        cbSwap = cuteCheck("색상 역할 반전", cfg.swapRoles == 1)
+        cbSwap = makeCheck("색상 역할 반전", cfg.swapRoles == 1)
         card3.addView(cbSwap)
         root.addView(card3)
 
-        root.addView(View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(1, dp(8))
-        })
-        root.addView(pillButton("설정 저장하기 ✨", true) {
+        root.addView(makeSpace(8))
+        root.addView(makePillButton("설정 저장하기 ✨", true) {
             saveAll()
             toast("저장 완료!")
         })
@@ -194,27 +208,17 @@ class MainActivity : Activity() {
 
     private fun addFields(parent: LinearLayout, defs: List<Field>) {
         for (f in defs) {
-            parent.addView(label("${f.label} (${f.unit})"))
-            val et = EditText(this).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER
-                setText(f.get().toString())
-                textSize = 15f
-                setTextColor(textMain)
-                background = roundBg(inputBg, 16)
-                setPadding(dp(16), dp(12), dp(16), dp(12))
-            }
+            parent.addView(makeLabel("${f.label} (${f.unit})"))
+            val et = EditText(this)
+            et.inputType = InputType.TYPE_CLASS_NUMBER
+            et.setText(f.get().toString())
+            et.textSize = 15f
+            et.setTextColor(textMain)
+            et.background = roundBg(inputBg, 16)
+            et.setPadding(dp(16), dp(12), dp(16), dp(12))
             parent.addView(et)
             inputs.add(Pair(f, et))
         }
-    }
-
-    private fun cuteCheck(s: String, checked: Boolean) = CheckBox(this).apply {
-        text = s
-        isChecked = checked
-        textSize = 13f
-        setTextColor(textMain)
-        buttonTintList = ColorStateList.valueOf(accent)
-        setPadding(dp(4), dp(6), 0, dp(6))
     }
 
     override fun onResume() {
