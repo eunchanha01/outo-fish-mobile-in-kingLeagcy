@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">KL Pesca AFK</string>
-    <string name="a11y_desc">Permite que o KL Pesca AFK execute toques na tela para automatizar a pescaria. Nenhum dado é coletado ou enviado.</string>
+    <string name="app_name">땅콩총 모바일 낚시 오토</string>
 </resources>
