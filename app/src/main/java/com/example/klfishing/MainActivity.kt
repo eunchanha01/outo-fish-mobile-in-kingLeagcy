@@ -44,18 +44,18 @@ class MainActivity : Activity() {
 
     private fun roundBg(color: Int, radiusDp: Int): GradientDrawable {
         val g = GradientDrawable()
-        g.shape = GradientDrawable.RECTANGLE
-        g.cornerRadius = dp(radiusDp).toFloat()
+        g.setShape(GradientDrawable.RECTANGLE)
+        g.setCornerRadius(dp(radiusDp).toFloat())
         g.setColor(color)
         return g
     }
 
     private fun makeCard(): LinearLayout {
         val v = LinearLayout(this)
-        v.orientation = LinearLayout.VERTICAL
-        v.background = roundBg(cardColor, 28)
+        v.setOrientation(LinearLayout.VERTICAL)
+        v.setBackground(roundBg(cardColor, 28))
         v.setPadding(dp(18), dp(16), dp(18), dp(16))
-        v.elevation = dp(4).toFloat()
+        v.setElevation(dp(4).toFloat())
         val lp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
@@ -73,8 +73,8 @@ class MainActivity : Activity() {
 
     private fun makeSection(s: String): TextView {
         val t = TextView(this)
-        t.text = s
-        t.textSize = 15f
+        t.setText(s)
+        t.setTextSize(15f)
         t.setTypeface(null, Typeface.BOLD)
         t.setTextColor(textMain)
         t.setPadding(dp(4), dp(10), 0, dp(8))
@@ -83,8 +83,8 @@ class MainActivity : Activity() {
 
     private fun makeLabel(s: String): TextView {
         val t = TextView(this)
-        t.text = s
-        t.textSize = 13f
+        t.setText(s)
+        t.setTextSize(13f)
         t.setTextColor(textSub)
         t.setPadding(dp(4), dp(10), 0, dp(4))
         return t
@@ -92,12 +92,12 @@ class MainActivity : Activity() {
 
     private fun makePillButton(s: String, filled: Boolean, f: () -> Unit): Button {
         val b = Button(this)
-        b.text = s
-        b.isAllCaps = false
-        b.textSize = 15f
+        b.setText(s)
+        b.setAllCaps(false)
+        b.setTextSize(15f)
         b.setTypeface(null, Typeface.BOLD)
         b.setTextColor(if (filled) Color.WHITE else accent)
-        b.background = roundBg(if (filled) accent else accentSoft, 20)
+        b.setBackground(roundBg(if (filled) accent else accentSoft, 20))
         b.setPadding(dp(16), dp(4), dp(16), dp(4))
         val lp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(50)
@@ -110,11 +110,11 @@ class MainActivity : Activity() {
 
     private fun makeCheck(s: String, checked: Boolean): CheckBox {
         val c = CheckBox(this)
-        c.text = s
-        c.isChecked = checked
-        c.textSize = 13f
+        c.setText(s)
+        c.setChecked(checked)
+        c.setTextSize(13f)
         c.setTextColor(textMain)
-        c.buttonTintList = ColorStateList.valueOf(accent)
+        c.setButtonTintList(ColorStateList.valueOf(accent))
         c.setPadding(dp(4), dp(6), 0, dp(6))
         return c
     }
@@ -126,32 +126,32 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this)
         scroll.setBackgroundColor(bgColor)
         val root = LinearLayout(this)
-        root.orientation = LinearLayout.VERTICAL
+        root.setOrientation(LinearLayout.VERTICAL)
         root.setPadding(dp(18), dp(32), dp(18), dp(40))
         scroll.addView(root)
         setContentView(scroll)
 
         val hello = TextView(this)
-        hello.text = "안녕하세요 👋"
-        hello.textSize = 14f
+        hello.setText("안녕하세요 👋")
+        hello.setTextSize(14f)
         hello.setTextColor(textSub)
         hello.setPadding(dp(4), 0, 0, dp(2))
         root.addView(hello)
 
         val title = TextView(this)
-        title.text = "땅콩총 낚시 오토"
-        title.textSize = 28f
+        title.setText("땅콩총 낚시 오토")
+        title.setTextSize(28f)
         title.setTypeface(null, Typeface.BOLD)
         title.setTextColor(accent)
         title.setPadding(dp(4), 0, 0, dp(14))
         root.addView(title)
 
         tvState = TextView(this)
-        tvState.textSize = 13f
+        tvState.setTextSize(13f)
         tvState.setTextColor(textMain)
-        tvState.background = roundBg(accentSoft, 22)
+        tvState.setBackground(roundBg(accentSoft, 22))
         tvState.setPadding(dp(16), dp(14), dp(16), dp(14))
-        tvState.lineSpacingExtra = dp(4).toFloat()
+        tvState.setLineSpacing(dp(4).toFloat(), 1f)
         root.addView(tvState)
         root.addView(makeSpace(16))
 
@@ -210,11 +210,11 @@ class MainActivity : Activity() {
         for (f in defs) {
             parent.addView(makeLabel("${f.label} (${f.unit})"))
             val et = EditText(this)
-            et.inputType = InputType.TYPE_CLASS_NUMBER
+            et.setInputType(InputType.TYPE_CLASS_NUMBER)
             et.setText(f.get().toString())
-            et.textSize = 15f
+            et.setTextSize(15f)
             et.setTextColor(textMain)
-            et.background = roundBg(inputBg, 16)
+            et.setBackground(roundBg(inputBg, 16))
             et.setPadding(dp(16), dp(12), dp(16), dp(12))
             parent.addView(et)
             inputs.add(Pair(f, et))
@@ -226,14 +226,11 @@ class MainActivity : Activity() {
         val overlay = Settings.canDrawOverlays(this)
         val a11y = AutoFishService.instance != null
         val cal = cfg.calibrated()
-        tvState.text = buildString {
-            append("화면 위에 띄우기   ")
-            append(if (overlay) "✅ OK" else "❌ 필요")
-            append("\n접근성   ")
-            append(if (a11y) "✅ OK" else "❌ 필요")
-            append("\n보정   ")
-            append(if (cal) "✅ 바로 시작 가능" else "❌ 패널에서 보정")
-        }
+        tvState.setText(
+            "화면 위에 띄우기   " + (if (overlay) "✅ OK" else "❌ 필요") +
+                "\n접근성   " + (if (a11y) "✅ OK" else "❌ 필요") +
+                "\n보정   " + (if (cal) "✅ 바로 시작 가능" else "❌ 패널에서 보정")
+        )
     }
 
     override fun onPause() {
@@ -243,7 +240,7 @@ class MainActivity : Activity() {
 
     private fun saveAll() {
         for ((f, et) in inputs) {
-            val v = et.text.toString().trim().toIntOrNull()
+            val v = et.getText().toString().trim().toIntOrNull()
             if (v != null) f.set(v)
         }
         cfg.vertical = if (cbVertical.isChecked) 1 else 0
