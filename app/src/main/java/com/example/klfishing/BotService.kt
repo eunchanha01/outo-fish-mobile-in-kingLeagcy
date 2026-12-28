@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.ImageReader
@@ -84,6 +85,17 @@ class BotService : Service() {
     private fun setStatus(s: String) { ui { tvStatus?.text = s } }
     private fun toast(s: String) { ui { Toast.makeText(this, s, Toast.LENGTH_LONG).show() } }
 
+    private fun roundBg(color: Int, radiusDp: Int, strokeColor: Int? = null): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(color)
+            if (strokeColor != null) setStroke(dp(1), strokeColor)
+        }
+    }
+
+    private fun countText(n: Int) = "🐟 " + n + "마리 (여기 잡고 이동)"
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (started) return START_NOT_STICKY
         @Suppress("DEPRECATION")
@@ -145,18 +157,16 @@ class BotService : Service() {
         )
     }
 
-    // ---------------------------------------------------------------- 플로팅 패널
-
     private fun buildPanel() {
         val p = LinearLayout(this)
         p.orientation = LinearLayout.VERTICAL
-        p.setBackgroundColor(0xDD15211C.toInt())
-        p.setPadding(dp(10), dp(8), dp(10), dp(8))
+        p.background = roundBg(0xEE15211C.toInt(), 18, 0x664CAF7A)
+        p.setPadding(dp(12), dp(10), dp(12), dp(10))
 
         val c = TextView(this)
         c.setTextColor(Color.WHITE)
         c.textSize = 14f
-        c.text = "🐟 0마리  (여기 잡고 이동)"
+        c.text = countText(0)
         val s = TextView(this)
         s.setTextColor(0xFF9BC4AE.toInt())
         s.textSize = 11f
@@ -166,21 +176,27 @@ class BotService : Service() {
 
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
-        fun btn(label: String, f: () -> Unit) {
+        fun btn(label: String, filled: Boolean, f: () -> Unit) {
             val b = Button(this)
             b.text = label
             b.textSize = 11f
             b.isAllCaps = false
             b.minWidth = 0
             b.minimumWidth = 0
-            b.setPadding(dp(6), 0, dp(6), 0)
+            b.setPadding(dp(8), 0, dp(8), 0)
+            b.setTextColor(if (filled) Color.WHITE else 0xFF7AA98A.toInt())
+            b.background = roundBg(
+                if (filled) 0xFF5E9E7A.toInt() else 0xFFE8F3EC.toInt(),
+                18,
+                if (filled) null else 0xFF7AA98A.toInt()
+            )
             b.setOnClickListener { f() }
             row.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36)))
         }
-        btn("시작") { startBot() }
-        btn("일시정지") { pauseBot() }
-        btn("중지") { stopSelf() }
-        btn("보정") { calibrate() }
+        btn("시작", true) { startBot() }
+        btn("정지", false) { pauseBot() }
+        btn("종료", false) { stopSelf() }
+        btn("보정", true) { calibrate() }
 
         p.addView(c)
         p.addView(s)
@@ -194,8 +210,8 @@ class BotService : Service() {
             PixelFormat.TRANSLUCENT
         )
         lp.gravity = Gravity.TOP or Gravity.START
-        lp.x = dp(4)
-        lp.y = dp(120)
+        lp.x = dp(8)
+        lp.y = dp(100)
 
         var sx = 0
         var sy = 0
@@ -233,13 +249,11 @@ class BotService : Service() {
         setStatus("일시정지됨")
     }
 
-    // ---------------------------------------------------------------- 보정 5단계
-
     private fun calibrate() {
         pauseBot()
         if (calLayer != null) return
         val steps = listOf(
-            "1/5: 낚싯대 던지는 버튼(누르고 있는 곳)을 톡 누르세요",
+            "1/5: 낚싯대 던지는 버튼을 톡 누르세요",
             "2/5: 미니게임 영역의 왼쪽 위 모서리를 톡 누르세요",
             "3/5: 미니게임 영역의 오른쪽 아래 모서리를 톡 누르세요",
             "4/5: 미니게임 뜬 상태에서 '움직이는 막대'를 톡 누르세요",
@@ -253,8 +267,8 @@ class BotService : Service() {
         layer.setBackgroundColor(0x01000000)
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
-        bar.setBackgroundColor(0xEE111A16.toInt())
-        bar.setPadding(dp(10), dp(8), dp(10), dp(8))
+        bar.background = roundBg(0xEE111A16.toInt(), 16, 0x664CAF7A)
+        bar.setPadding(dp(12), dp(10), dp(12), dp(10))
         val tv = TextView(this)
         tv.setTextColor(0xFFFFE082.toInt())
         tv.textSize = 14f
@@ -339,8 +353,6 @@ class BotService : Service() {
         wm.addView(layer, lp)
     }
 
-    // ---------------------------------------------------------------- 화면 인식
-
     private fun sampleColor(sx: Int, sy: Int): Int? {
         val img = try { reader?.acquireLatestImage() } catch (e: Exception) { null } ?: return null
         try {
@@ -414,8 +426,6 @@ class BotService : Service() {
         }
     }
 
-    // ---------------------------------------------------------------- 낚시 루프
-
     private fun jitter(v: Int): Long {
         val j = v * cfg.jitterPct / 100
         return (v + Random.nextInt(-j, j + 1)).coerceAtLeast(1).toLong()
@@ -450,7 +460,7 @@ class BotService : Service() {
                 }
                 Phase.WAIT -> {
                     val a = analyze()
-                    setStatus("입질 기다리는 중 (막대=${a.mCount} 목표=${a.tCount})")
+                    setStatus("입질 기다리는 중 (막대=" + a.mCount + " 목표=" + a.tCount + ")")
                     if (a.active) hits++ else hits = 0
                     if (hits >= 2) {
                         phase = Phase.MINI
@@ -473,7 +483,7 @@ class BotService : Service() {
                         if (now - lastSeen > cfg.endGraceMs) {
                             count++
                             val c = count
-                            ui { tvCount?.text = "🐟 $c마리  (여기 잡고 이동)" }
+                            ui { tvCount?.text = countText(c) }
                             setStatus("낚시 성공!")
                             delay(jitter(cfg.betweenMs))
                             phase = Phase.CAST
@@ -498,7 +508,7 @@ class BotService : Service() {
             else -> err > 0
         }
         lastPress = press
-        setStatus("미니게임: 막대=${a.mPos.toInt()} 목표=${a.tPos.toInt()} " + if (press) "누름" else "뗌")
+        setStatus("미니게임: 막대=" + a.mPos.toInt() + " 목표=" + a.tPos.toInt() + " " + (if (press) "누름" else "뗌"))
         if (press) {
             svc.press(cfg.actionX, cfg.actionY, cfg.pulseMs.toLong())
         } else {
