@@ -86,12 +86,12 @@ class BotService : Service() {
     private fun toast(s: String) { ui { Toast.makeText(this, s, Toast.LENGTH_LONG).show() } }
 
     private fun roundBg(color: Int, radiusDp: Int, strokeColor: Int? = null): GradientDrawable {
-        return GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(radiusDp).toFloat()
-            setColor(color)
-            if (strokeColor != null) setStroke(dp(1), strokeColor)
-        }
+        val g = GradientDrawable()
+        g.setShape(GradientDrawable.RECTANGLE)
+        g.setCornerRadius(dp(radiusDp).toFloat())
+        g.setColor(color)
+        if (strokeColor != null) g.setStroke(dp(1), strokeColor)
+        return g
     }
 
     private fun countText(n: Int) = "🐟 " + n + "마리 (여기 잡고 이동)"
@@ -149,19 +149,18 @@ class BotService : Service() {
         capH = shortSide / 2
         scale = longSide.toFloat() / capW
 
-        // 보정 없이 화면 비율로 기본 좌표 자동 세팅
-        if (cfg.actionX < 0 || cfg.actionY < 0) {
-            val w = longSide
-            val h = shortSide
-            cfg.actionX = w / 2
-            cfg.actionY = h / 2
-            // 미니게임 가로 막대 영역 (화면 가운데 아래쪽 띠)
-            cfg.regionL = w / 6
-            cfg.regionR = w - w / 6
-            cfg.regionT = h / 2 - h / 8
-            cfg.regionB = h / 2 + h / 8
-            cfg.vertical = 0
-        }
+        // 보정 없이 화면 비율로 기본 좌표 자동 세팅 (캐스팅: 화면 아래쪽 중앙)
+        val w = longSide
+        val h = shortSide
+        cfg.actionX = w / 2
+        cfg.actionY = h * 3 / 4
+        cfg.regionL = w / 6
+        cfg.regionR = w - w / 6
+        cfg.regionT = h / 2 - h / 8
+        cfg.regionB = h / 2 + h / 8
+        cfg.vertical = 0
+        cfg.controlledColor = 0xFFFFFFFF.toInt()
+        cfg.targetColor = 0xFFFF3B30.toInt()
 
         val r = ImageReader.newInstance(capW, capH, PixelFormat.RGBA_8888, 2)
         reader = r
