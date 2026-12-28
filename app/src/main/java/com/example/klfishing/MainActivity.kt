@@ -2,6 +2,7 @@ package com.example.klfishing
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -10,7 +11,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -30,11 +33,13 @@ class MainActivity : Activity() {
     private lateinit var cbSwap: CheckBox
     private val inputs = ArrayList<Pair<Field, EditText>>()
 
-    private val bgColor = Color.parseColor("#FFF4F8")
+    private val bgColor = Color.parseColor("#FAF8FC")
     private val cardColor = Color.WHITE
-    private val accent = Color.parseColor("#FF7AA98A")
-    private val textMain = Color.parseColor("#FF33413A")
-    private val textSub = Color.parseColor("#FF7A8A82")
+    private val accent = Color.parseColor("#8A74D6")
+    private val accentSoft = Color.parseColor("#EFEBFA")
+    private val textMain = Color.parseColor("#2D2A3E")
+    private val textSub = Color.parseColor("#7A7590")
+    private val inputBg = Color.parseColor("#F3F0FA")
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -49,24 +54,28 @@ class MainActivity : Activity() {
 
     private fun card(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = roundBg(cardColor, 22)
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        elevation = dp(2).toFloat()
+        background = roundBg(cardColor, 28)
+        setPadding(dp(18), dp(16), dp(18), dp(16))
+        elevation = dp(4).toFloat()
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(14) }
     }
 
-    private fun section(s: String) = TextView(this).apply {
+    private fun sectionTitle(s: String) = TextView(this).apply {
         text = s
         textSize = 15f
         setTypeface(null, Typeface.BOLD)
-        setTextColor(accent)
-        setPadding(dp(4), dp(16), 0, dp(6))
+        setTextColor(textMain)
+        setPadding(dp(4), dp(10), 0, dp(8))
     }
 
     private fun label(s: String) = TextView(this).apply {
         text = s
         textSize = 13f
         setTextColor(textSub)
-        setPadding(dp(4), dp(8), 0, dp(2))
+        setPadding(dp(4), dp(10), 0, dp(4))
     }
 
     private fun pillButton(s: String, filled: Boolean, f: () -> Unit) = Button(this).apply {
@@ -75,8 +84,11 @@ class MainActivity : Activity() {
         textSize = 15f
         setTypeface(null, Typeface.BOLD)
         setTextColor(if (filled) Color.WHITE else accent)
-        background = roundBg(if (filled) accent else Color.parseColor("#FFE8F3EC"), 26, if (filled) null else accent)
+        background = roundBg(if (filled) accent else accentSoft, 20)
         setPadding(dp(16), dp(4), dp(16), dp(4))
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(50)
+        ).apply { bottomMargin = dp(8) }
         setOnClickListener { f() }
     }
 
@@ -87,39 +99,53 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(bgColor) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(24), dp(16), dp(32))
+            setPadding(dp(18), dp(32), dp(18), dp(40))
         }
         scroll.addView(root)
         setContentView(scroll)
 
+        // 상단 타이틀
         root.addView(TextView(this).apply {
-            text = "🥜 땅콩총 낚시 오토"
-            textSize = 22f
+            text = "안녕하세요 👋"
+            textSize = 14f
+            setTextColor(textSub)
+            setPadding(dp(4), 0, 0, dp(2))
+        })
+        root.addView(TextView(this).apply {
+            text = "땅콩총 낚시 오토"
+            textSize = 28f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(textMain)
+            setTextColor(accent)
+            setPadding(dp(4), 0, 0, dp(14))
         })
 
+        // 상태 카드
         tvState = TextView(this).apply {
             textSize = 13f
-            setTextColor(textSub)
-            setPadding(dp(4), dp(10), 0, dp(4))
+            setTextColor(textMain)
+            background = roundBg(accentSoft, 22)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            lineSpacingExtra = dp(4).toFloat()
         }
         root.addView(tvState)
+        root.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(1, dp(16))
+        })
 
-        root.addView(section("권한 설정"))
+        // 권한 카드
+        root.addView(sectionTitle("권한 설정"))
         val card1 = card()
         card1.addView(pillButton("1. 화면 위에 띄우기 권한", true) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         })
-        card1.addView(space(8))
         card1.addView(pillButton("2. 접근성 켜기", false) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
-        card1.addView(space(8))
         card1.addView(pillButton("3. 플로팅 패널 시작 🚀", true) { start() })
         root.addView(card1)
 
-        root.addView(section("타이밍 설정"))
+        // 타이밍 카드
+        root.addView(sectionTitle("타이밍 설정"))
         val card2 = card()
         val timeDefs = listOf(
             Field("낚싯대 던질 때 누르는 시간", "ms", { cfg.castHoldMs }, { cfg.castHoldMs = it }),
@@ -135,14 +161,17 @@ class MainActivity : Activity() {
         addFields(card2, timeDefs)
         root.addView(card2)
 
-        root.addView(section("감지 설정"))
+        // 감지 카드
+        root.addView(sectionTitle("감지 설정"))
         val card3 = card()
         val detectDefs = listOf(
             Field("색상 인식 허용 오차", "0-255", { cfg.colorTol }, { cfg.colorTol = it }),
             Field("감지 최소 픽셀 수", "px", { cfg.minPixels }, { cfg.minPixels = it })
         )
         addFields(card3, detectDefs)
-        card3.addView(space(10))
+        card3.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(1, dp(6))
+        })
 
         cbVertical = cuteCheck("미니게임 막대가 세로임 (가로면 해제)", cfg.vertical == 1)
         card3.addView(cbVertical)
@@ -152,15 +181,13 @@ class MainActivity : Activity() {
         card3.addView(cbSwap)
         root.addView(card3)
 
-        root.addView(space(20))
-        root.addView(pillButton("설정 저장하기", true) {
-            saveAll()
-            toast("저장 완료! ✨")
+        root.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(1, dp(8))
         })
-    }
-
-    private fun space(h: Int) = View(this).apply {
-        layoutParams = LinearLayout.LayoutParams(1, dp(h))
+        root.addView(pillButton("설정 저장하기 ✨", true) {
+            saveAll()
+            toast("저장 완료!")
+        })
     }
 
     private fun addFields(parent: LinearLayout, defs: List<Field>) {
@@ -171,8 +198,8 @@ class MainActivity : Activity() {
                 setText(f.get().toString())
                 textSize = 15f
                 setTextColor(textMain)
-                background = roundBg(Color.parseColor("#FFF4F8"), 14, Color.parseColor("#FFDCE8E0"))
-                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background = roundBg(inputBg, 16)
+                setPadding(dp(16), dp(12), dp(16), dp(12))
             }
             parent.addView(et)
             inputs.add(Pair(f, et))
@@ -184,8 +211,8 @@ class MainActivity : Activity() {
         isChecked = checked
         textSize = 13f
         setTextColor(textMain)
-        buttonTintList = android.content.res.ColorStateList.valueOf(accent)
-        setPadding(dp(4), dp(4), 0, dp(4))
+        buttonTintList = ColorStateList.valueOf(accent)
+        setPadding(dp(4), dp(6), 0, dp(6))
     }
 
     override fun onResume() {
@@ -194,12 +221,12 @@ class MainActivity : Activity() {
         val a11y = AutoFishService.instance != null
         val cal = cfg.calibrated()
         tvState.text = buildString {
-            append("화면 위에 띄우기: ")
+            append("화면 위에 띄우기   ")
             append(if (overlay) "✅ OK" else "❌ 필요")
-            append("\n접근성: ")
+            append("\n접근성   ")
             append(if (a11y) "✅ OK" else "❌ 필요")
-            append("\n위치 보정: ")
-            append(if (cal) "✅ OK" else "❌ 패널에서 보정")
+            append("\n보정   ")
+            append(if (cal) "✅ 바로 시작 가능" else "❌ 패널에서 보정")
         }
     }
 
