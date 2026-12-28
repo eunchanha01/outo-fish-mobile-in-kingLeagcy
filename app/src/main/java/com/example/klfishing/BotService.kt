@@ -118,10 +118,10 @@ class BotService : Service() {
     private fun startFg() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel("bot", "KL 낚시 AFK", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel("bot", "땅콩총 모바일 낚시 오토", NotificationManager.IMPORTANCE_LOW)
         )
         val n = Notification.Builder(this, "bot")
-            .setContentTitle("KL 낚시 AFK")
+            .setContentTitle("땅콩총 모바일 낚시 오토")
             .setContentText("플로팅 패널 실행 중")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .build()
