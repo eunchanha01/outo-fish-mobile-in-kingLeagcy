@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">땅콩총 모바일 낚시 오토</string>
+    <string name="a11y_desc">낚시 자동화를 위해 터치 동작을 실행합니다.</string>
 </resources>
