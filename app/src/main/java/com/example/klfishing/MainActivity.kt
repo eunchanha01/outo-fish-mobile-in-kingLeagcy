@@ -11,7 +11,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -52,15 +51,19 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun card(): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        background = roundBg(cardColor, 28)
-        setPadding(dp(18), dp(16), dp(18), dp(16))
-        elevation = dp(4).toFloat()
-        layoutParams = LinearLayout.LayoutParams(
+    private fun card(): LinearLayout {
+        val v = LinearLayout(this)
+        v.orientation = LinearLayout.VERTICAL
+        v.background = roundBg(cardColor, 28)
+        v.setPadding(dp(18), dp(16), dp(18), dp(16))
+        v.elevation = dp(4).toFloat()
+        val lp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(14) }
+        )
+        lp.bottomMargin = dp(14)
+        v.layoutParams = lp
+        return v
     }
 
     private fun sectionTitle(s: String) = TextView(this).apply {
@@ -78,18 +81,22 @@ class MainActivity : Activity() {
         setPadding(dp(4), dp(10), 0, dp(4))
     }
 
-    private fun pillButton(s: String, filled: Boolean, f: () -> Unit) = Button(this).apply {
-        text = s
-        isAllCaps = false
-        textSize = 15f
-        setTypeface(null, Typeface.BOLD)
-        setTextColor(if (filled) Color.WHITE else accent)
-        background = roundBg(if (filled) accent else accentSoft, 20)
-        setPadding(dp(16), dp(4), dp(16), dp(4))
-        layoutParams = LinearLayout.LayoutParams(
+    private fun pillButton(s: String, filled: Boolean, f: () -> Unit): Button {
+        val b = Button(this)
+        b.text = s
+        b.isAllCaps = false
+        b.textSize = 15f
+        b.setTypeface(null, Typeface.BOLD)
+        b.setTextColor(if (filled) Color.WHITE else accent)
+        b.background = roundBg(if (filled) accent else accentSoft, 20)
+        b.setPadding(dp(16), dp(4), dp(16), dp(4))
+        val lp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(50)
-        ).apply { bottomMargin = dp(8) }
-        setOnClickListener { f() }
+        )
+        lp.bottomMargin = dp(8)
+        b.layoutParams = lp
+        b.setOnClickListener { f() }
+        return b
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -104,7 +111,6 @@ class MainActivity : Activity() {
         scroll.addView(root)
         setContentView(scroll)
 
-        // 상단 타이틀
         root.addView(TextView(this).apply {
             text = "안녕하세요 👋"
             textSize = 14f
@@ -119,7 +125,6 @@ class MainActivity : Activity() {
             setPadding(dp(4), 0, 0, dp(14))
         })
 
-        // 상태 카드
         tvState = TextView(this).apply {
             textSize = 13f
             setTextColor(textMain)
@@ -132,7 +137,6 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(1, dp(16))
         })
 
-        // 권한 카드
         root.addView(sectionTitle("권한 설정"))
         val card1 = card()
         card1.addView(pillButton("1. 화면 위에 띄우기 권한", true) {
@@ -144,7 +148,6 @@ class MainActivity : Activity() {
         card1.addView(pillButton("3. 플로팅 패널 시작 🚀", true) { start() })
         root.addView(card1)
 
-        // 타이밍 카드
         root.addView(sectionTitle("타이밍 설정"))
         val card2 = card()
         val timeDefs = listOf(
@@ -161,7 +164,6 @@ class MainActivity : Activity() {
         addFields(card2, timeDefs)
         root.addView(card2)
 
-        // 감지 카드
         root.addView(sectionTitle("감지 설정"))
         val card3 = card()
         val detectDefs = listOf(
